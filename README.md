@@ -2,9 +2,9 @@
 
 WHMCS addon module that verifies email addresses with [SMTPing](https://smtping.com).
 
-- **Checkout**: new clients with an invalid, spamtrap, disposable or other risky address cannot place an order.
-- **Registration and email changes**: the client area refuses risky addresses with your own error message.
-- **Existing clients**: start a bulk verification from the module page, then see every client with a risky address, linked to the client profile.
+- **Checkout**: new clients with an invalid, spamtrap, disposable or other harmful address cannot place an order.
+- **Registration and email changes**: the client area refuses blocked addresses with your own error message.
+- **Existing clients**: start a bulk verification from the module page, then see every client with a blocked address, linked to the client profile.
 - **No surprise costs**: results are stored for 30 days, so an address is never paid for twice. Existing clients who log in are not checked again.
 - Fails open: if SMTPing does not answer within the timeout, the address goes through.
 
@@ -23,8 +23,11 @@ Requires WHMCS 8.0 or later, PHP 7.4 or later with cURL.
 | band | statuses | default action |
 | --- | --- | --- |
 | `safe` | valid, valid_catchall, alias | accepted |
-| `avoid` | invalid, spamtrap, disposable, blacklisted, complainer, spambot, inbox_full | blocked |
-| `judgement` | catch_all, unknown, risky_legacy, role and others | accepted (blocked if you choose "Avoid and judgement") |
+| `avoid` | invalid, spamtrap, disposable, blacklisted, complainer, spambot, inbox_full, no_reply | blocked |
+| `judgement` | catch_all, risky, risky_legacy, unknown, role and others | accepted (blocked if you choose "Avoid and judgement") |
+
+- `risky`: We tried to check this mailbox, but its mail server could not be reached, refused our check, or accepted the address without any proof. It may exist or not. Send only to people who opened or clicked recently, in small batches. Charged like every verdict. Only unknown is free.
+- `unknown`: We could not check this address this time, for example because its DNS did not answer. Unknown is free: check it again later.
 
 ## Credits
 

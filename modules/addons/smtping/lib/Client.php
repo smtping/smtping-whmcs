@@ -12,7 +12,7 @@ if (!defined('WHMCS')) {
 class Client
 {
     const BASE_URL = 'https://api.smtping.com/api/v1';
-    const USER_AGENT = 'smtping-whmcs/1.0.3';
+    const USER_AGENT = 'smtping-whmcs/1.0.4';
     const BULK_MAX = 100000;
 
     const SAFE = ['valid', 'alias', 'valid_catchall'];
@@ -35,6 +35,7 @@ class Client
         if (in_array($status, self::AVOID, true)) {
             return 'avoid';
         }
+        // catch_all, risky, risky_legacy, unknown, and any verdict added to the API later.
         return 'judgement';
     }
 
