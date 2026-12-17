@@ -24,7 +24,7 @@ function smtping_config()
         'description' => 'Block invalid, spamtrap, disposable and other harmful email addresses at checkout and registration, and verify your existing clients in bulk.',
         'author'      => 'SMTPing',
         'language'    => 'english',
-        'version'     => '1.0.4',
+        'version'     => '1.1.0',
         'fields'      => [
             'api_key' => ['FriendlyName' => 'API key', 'Type' => 'password', 'Size' => '60', 'Description' => 'Create a key in the <a href="https://app.smtping.com" target="_blank" rel="noopener">SMTPing dashboard</a>, under API keys. 25 free credits per day.'],
             'check_checkout' => ['FriendlyName' => 'Check new clients at checkout', 'Type' => 'yesno', 'Default' => 'yes'],
@@ -132,7 +132,11 @@ function smtping_output($vars)
                     }
                     $jobs[$id]['status'] = 'Done';
                     $jobs[$id]['result'] = $counts;
-                    $notice = '<div class="alert alert-success">Results saved. safe: ' . $counts['safe'] . ', judgement: ' . $counts['judgement'] . ', avoid: ' . $counts['avoid'] . '.</div>';
+                    $resolved = Client::catchallResolved($state);
+                    if ($resolved !== '') {
+                        $jobs[$id]['resolved'] = $resolved;
+                    }
+                    $notice = '<div class="alert alert-success">Results saved. safe: ' . $counts['safe'] . ', judgement: ' . $counts['judgement'] . ', avoid: ' . $counts['avoid'] . '.' . ($resolved !== '' ? ' ' . $e($resolved) . ' (already included in the counts above).' : '') . '</div>';
                 } else {
                     $notice = '<div class="alert alert-info">Job still ' . $e(strtolower($status)) . ': ' . (int)(isset($state['processedEmails']) ? $state['processedEmails'] : 0) . ' of ' . (int)$jobs[$id]['count'] . ' processed.</div>';
                 }
@@ -169,7 +173,7 @@ function smtping_output($vars)
         foreach (array_reverse($jobs, true) as $id => $j) {
             $res = isset($j['result']) ? 'safe ' . (int)$j['result']['safe'] . ', judgement ' . (int)$j['result']['judgement'] . ', avoid ' . (int)$j['result']['avoid'] : '';
             $act = (isset($j['status']) && $j['status'] === 'Done') ? ['forget', 'Remove'] : ['fetch', 'Fetch results'];
-            echo '<tr><td>' . $e($j['scope']) . '</td><td>' . (int)$j['count'] . '</td><td>' . $e($j['created']) . '</td><td>' . $e($j['status']) . '</td><td>' . $e($res) . '</td><td>';
+            echo '<tr><td>' . $e($j['scope']) . '</td><td>' . (int)$j['count'] . '</td><td>' . $e($j['created']) . '</td><td>' . $e($j['status']) . '</td><td>' . $e($res) . (!empty($j['resolved']) ? '<br><small>' . $e($j['resolved']) . '</small>' : '') . '</td><td>';
             echo '<form method="post" action="' . $e($link) . '" style="display:inline">' . $token . '<input type="hidden" name="smtping_action" value="' . $act[0] . '"><input type="hidden" name="job_id" value="' . $e($id) . '"><button type="submit" class="btn btn-default btn-xs">' . $act[1] . '</button></form>';
             echo '</td></tr>';
         }
