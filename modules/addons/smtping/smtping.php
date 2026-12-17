@@ -2,7 +2,7 @@
 /**
  * SMTPing Email Verifier for WHMCS
  *
- * Blocks invalid, spamtrap, disposable and other risky addresses at checkout,
+ * Blocks invalid, spamtrap, disposable and other harmful addresses at checkout,
  * registration and profile edits, and verifies existing clients in bulk.
  */
 
@@ -21,17 +21,17 @@ function smtping_config()
 {
     return [
         'name'        => 'SMTPing Email Verifier',
-        'description' => 'Block invalid, spamtrap, disposable and other risky email addresses at checkout and registration, and verify your existing clients in bulk.',
+        'description' => 'Block invalid, spamtrap, disposable and other harmful email addresses at checkout and registration, and verify your existing clients in bulk.',
         'author'      => 'SMTPing',
         'language'    => 'english',
-        'version'     => '1.0.3',
+        'version'     => '1.0.4',
         'fields'      => [
             'api_key' => ['FriendlyName' => 'API key', 'Type' => 'password', 'Size' => '60', 'Description' => 'Create a key in the <a href="https://app.smtping.com" target="_blank" rel="noopener">SMTPing dashboard</a>, under API keys. 25 free credits per day.'],
             'check_checkout' => ['FriendlyName' => 'Check new clients at checkout', 'Type' => 'yesno', 'Default' => 'yes'],
             'check_register' => ['FriendlyName' => 'Check client registration', 'Type' => 'yesno', 'Default' => 'yes'],
             'check_profile' => ['FriendlyName' => 'Check email changes', 'Type' => 'yesno', 'Default' => 'yes', 'Description' => 'When a client changes the email address in the client area.'],
             'check_admin' => ['FriendlyName' => 'Also check admin edits', 'Type' => 'yesno', 'Description' => 'Off by default, so staff can always save a client.'],
-            'block_bands' => ['FriendlyName' => 'Addresses to block', 'Type' => 'dropdown', 'Options' => 'Avoid only,Avoid and judgement', 'Default' => 'Avoid only', 'Description' => 'Avoid: invalid, spamtrap, disposable, blacklisted, complainer, spambot, inbox_full. Judgement adds catch-all, unknown and role.'],
+            'block_bands' => ['FriendlyName' => 'Addresses to block', 'Type' => 'dropdown', 'Options' => 'Avoid only,Avoid and judgement', 'Default' => 'Avoid only', 'Description' => 'Avoid: invalid, spamtrap, disposable, blacklisted, complainer, spambot, inbox_full, no_reply. Judgement adds catch-all, risky, risky legacy, unknown and role.'],
             'message' => ['FriendlyName' => 'Error message', 'Type' => 'text', 'Size' => '60', 'Default' => 'Please use a valid, permanent email address.'],
             'timeout' => ['FriendlyName' => 'Timeout (seconds)', 'Type' => 'text', 'Size' => '4', 'Default' => '8', 'Description' => 'If SMTPing does not answer in time, the address goes through.'],
             'log_blocked' => ['FriendlyName' => 'Log blocked addresses', 'Type' => 'yesno', 'Default' => 'yes', 'Description' => 'Adds a line to the Activity Log for each blocked address.'],
@@ -183,7 +183,7 @@ function smtping_output($vars)
         ->limit(500)
         ->get(['c.id', 'c.firstname', 'c.lastname', 'c.email', 'c.status as cstatus', 's.status', 's.checked_at']);
 
-    echo '<h2 style="margin-top:24px">Clients with a risky address</h2>';
+    echo '<h2 style="margin-top:24px">Clients with a blocked address</h2>';
     if (!count($risky)) {
         echo '<p>None found among the verified clients.</p>';
         return;
