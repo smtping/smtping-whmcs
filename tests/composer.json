@@ -1,0 +1,1 @@
+{ "require": { "illuminate/database": "^8.83 || ^10.0" }, "config": { "allow-plugins": false } }
