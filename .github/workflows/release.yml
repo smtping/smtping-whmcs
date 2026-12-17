@@ -45,7 +45,7 @@ jobs:
           DB_USER: root
           DB_PASSWORD: root
         run: |
-          composer install --working-dir=tests --no-interaction --no-progress --quiet
+          composer install --working-dir=tests --no-interaction --no-progress
           PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8099 tests/fake-api.php > /tmp/api.log 2>&1 &
           sudo systemctl start mysql
           mysql -h 127.0.0.1 -uroot -proot -e 'CREATE DATABASE smtping_test'
